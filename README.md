@@ -2,13 +2,15 @@
 
 **Semester Project · CS478 Design and Analysis of Algorithms**
 
-Which combinations of tags appear together often enough to count as a pattern? Testing every possible combination quickly becomes expensive. I compared four algorithms that find the same frequent sets and measured how much work each one does to get there.
+How often do restaurants that serve French food also accept Diners Club? A directory can answer that with a single query. Finding **every** combination of cuisines and payment methods that appears regularly is harder: with just 20 possible tags, there are already over a million nonempty combinations to consider.
+
+I treated each of 522 [restaurant listings](https://doi.org/10.24432/C5DP41) as a basket of tags. A combination counted as frequent if it appeared in at least 1% of the listings, or six restaurants. I compared four ways to find those combinations and used chess positions as a second dataset with a very different structure.
 
 [Open the notebook](study.ipynb) · [Run the experiments](METHODS.md) · [Data credits](CREDITS.md)
 
-How much work can Apriori save just by changing the order of the items?
+## Can changing the order of the tags save work?
 
-I treated each of 522 [restaurant listings](https://doi.org/10.24432/C5DP41) as a basket of cuisine and payment tags. At 1% support, a combination had to appear in at least six baskets.
+Apriori builds longer combinations by joining shorter ones that already occur often enough. A proposed combination can be discarded as soon as one of its smaller subsets is known to be too rare. Changing which tags come first changes how many joins the algorithm attempts, even when the final answer is identical.
 
 With payment tags first, Apriori proposed **1,457 joins**. With cuisines first, it proposed 741. Starting with the rarest tags took just 727. All three orders tested 726 candidates after pruning and found the same 299 frequent itemsets.
 
