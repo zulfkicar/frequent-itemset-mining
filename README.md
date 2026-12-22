@@ -2,6 +2,8 @@
 
 **Semester Project · CS478 Design and Analysis of Algorithms**
 
+Which combinations of tags appear together often enough to count as a pattern? Testing every possible combination quickly becomes expensive. I compared four algorithms that find the same frequent sets and measured how much work each one does to get there.
+
 [Open the notebook](study.ipynb) · [Run the experiments](METHODS.md) · [Data credits](CREDITS.md)
 
 How much work can Apriori save just by changing the order of the items?
