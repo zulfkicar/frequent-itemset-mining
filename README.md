@@ -1,14 +1,18 @@
-# Frequent itemset mining
+# Comparative Analysis of Frequent Itemset Mining Algorithms
 
 **Semester Project · CS478 Design and Analysis of Algorithms**
 
-How often do restaurants that serve French food also accept Diners Club? A directory can answer that with a single query. Finding **every** combination of cuisines and payment methods that appears regularly is harder: with just 20 possible tags, there are already over a million nonempty combinations to consider.
+## Introduction
 
-I treated each of 522 [restaurant listings](https://doi.org/10.24432/C5DP41) as a basket of tags. A combination counted as frequent if it appeared in at least 1% of the listings, or six restaurants. I compared four ways to find those combinations and used chess positions as a second dataset with a very different structure.
+Frequent itemset mining identifies groups of items that occur together in a specified proportion of records. In a restaurant directory, the items might be cuisine labels and accepted payment methods. The computational challenge is that the number of possible combinations grows exponentially: even 20 distinct tags produce more than a million nonempty subsets.
+
+I compared four approaches to finding frequent itemsets on restaurant listings and chess positions. The study measures how item ordering and the method used to count occurrences affect the number of candidate combinations, execution time and memory use. I checked that the algorithms returned the same frequent itemsets before comparing their performance.
+
+In the restaurant experiment, each of 522 [listings](https://doi.org/10.24432/C5DP41) formed a set of tags. At a minimum support of 1%, a combination had to occur in at least six listings to qualify.
 
 [Open the notebook](study.ipynb) · [Run the experiments](METHODS.md) · [Data credits](CREDITS.md)
 
-## Can changing the order of the tags save work?
+## Effect of item ordering on Apriori
 
 Apriori builds longer combinations by joining shorter ones that already occur often enough. A proposed combination can be discarded as soon as one of its smaller subsets is known to be too rare. Changing which tags come first changes how many joins the algorithm attempts, even when the final answer is identical.
 
