@@ -1,6 +1,6 @@
 # Frequent itemset mining
 
-**CS478 · Design and Analysis of Algorithms**
+**Semester Project · CS478 Design and Analysis of Algorithms**
 
 [Open the notebook](study.ipynb) · [Run the experiments](METHODS.md) · [Data credits](CREDITS.md)
 
