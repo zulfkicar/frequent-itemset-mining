@@ -1,0 +1,5 @@
+# Preserve the byte digests of the UCI originals.
+/data/* -text
+/study.ipynb text eol=lf
+/trials.csv text eol=lf
+/rules.csv text eol=lf

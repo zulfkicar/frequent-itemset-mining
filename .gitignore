@@ -1,0 +1,5 @@
+.verify/
+.kernel-*/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
