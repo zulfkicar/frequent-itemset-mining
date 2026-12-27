@@ -2,35 +2,28 @@
 
 **Semester Project · CS478 Design and Analysis of Algorithms**
 
-## Introduction
+A restaurant directory can tell us which cuisines and payment methods often appear together. The hard part is finding those combinations without checking every possibility. Just 20 tags give more than a million possible groups.
 
-Frequent itemset mining identifies groups of items that occur together in a specified proportion of records. In a restaurant directory, the items might be cuisine labels and accepted payment methods. The computational challenge is that the number of possible combinations grows exponentially: even 20 distinct tags produce more than a million nonempty subsets.
+I compared four ways to find frequent groups in [restaurant listings](https://doi.org/10.24432/C5DP41) and [chess positions](https://doi.org/10.24432/C5DK5C). I checked that they found the same groups before comparing speed and memory use.
 
-I compared four approaches to finding frequent itemsets on restaurant listings and chess positions. The study measures how item ordering and the method used to count occurrences affect the number of candidate combinations, execution time and memory use. I checked that the algorithms returned the same frequent itemsets before comparing their performance.
+## How the algorithms work
 
-In the restaurant experiment, each of 522 [listings](https://doi.org/10.24432/C5DP41) formed a set of tags. At a minimum support of 1%, a combination had to occur in at least six listings to qualify.
+A combination can’t occur more often than any of its parts. If just three restaurants list both pizza and takeaway, adding a third tag can’t bring that number up to six.
 
-[Open the notebook](study.ipynb) · [Run the experiments](METHODS.md) · [Data credits](CREDITS.md)
+Apriori uses that rule to discard combinations before counting them. I tried it with the original order and with the rarest items first. I also implemented SufRecInd, which builds combinations from the end, and Eclat, which finds shared items by intersecting lists of matching rows.
 
-## Effect of item ordering on Apriori
+![An 11-visit example. The guide and map never occur together, so the three-item combination can be skipped.](pruning.svg)
 
-Apriori builds longer combinations by joining shorter ones that already occur often enough. A proposed combination can be discarded as soon as one of its smaller subsets is known to be too rare. Changing which tags come first changes how many joins the algorithm attempts, even when the final answer is identical.
+In the [notebook example](study.ipynb), each column is one visit to a ticket desk. Reading down the [itemset diagram](https://www.cs.rpi.edu/~zaki/PaperDir/TKDE00.pdf), each step adds one item. Nobody took both a guide and a map, so there’s no need to count how many also took a pass.
 
-With payment tags first, Apriori proposed **1,457 joins**. With cuisines first, it proposed 741. Starting with the rarest tags took just 727. All three orders tested 726 candidates after pruning and found the same 299 frequent itemsets.
+## The order of the tags mattered
 
-![Candidate joins counted and rejected by Apriori, rare-first Apriori, SufRecInd and Eclat at 1% support](joins.png)
+In 522 listings, I looked for groups that appeared at least six times. Apriori proposed **1,457 joins** when it started with payment methods, but only **727** when it started with the rarest tags. After ruling out groups with rare subsets, both orders counted 726 candidates and found the same 299 frequent groups.
 
-Fewer joins didn’t always mean a faster run. On [chess positions](https://doi.org/10.24432/C5DK5C), rare-first saved joins in all 16 starting orders, but the median paired runtime change favored it in only 10 of 16 in the [saved trials](trials.csv).
+![How many combinations each algorithm tried and ruled out](joins.png)
 
-I also checked the [five highest-lift rules](rules.csv) on 157 listings held out from rule selection. In training, 13 of 21 French restaurants listed Diners Club. In the test split, just one of five did.
+On chess positions, starting with rare items also saved work, but it was faster in only 10 of 16 tests.
 
-## Quick start
+I also checked whether the strongest restaurant patterns held up on 157 other listings. Diners Club appeared in 13 of 21 French restaurants in the first group but only one of five in the second. Finding a pattern quickly doesn’t tell us how well it will hold up in new data.
 
-From the project root in an activated Python 3.13 virtual environment:
-
-```sh
-python -m pip install -r requirements.txt
-python -B run.py
-```
-
-The data is included. After installation, the notebook runs offline in a fresh kernel and checks its results against the saved CSVs. Timings and memory peaks can vary.
+[Notebook](study.ipynb) · [Run the comparison](METHODS.md) · [Timings](trials.csv) · [Rules](rules.csv) · [Data](CREDITS.md)
