@@ -2,28 +2,42 @@
 
 **Semester Project · CS478 Design and Analysis of Algorithms**
 
-A restaurant directory can tell us which cuisines and payment methods often appear together. The hard part is finding those combinations without checking every possibility. Just 20 tags give more than a million possible groups.
+A restaurant directory lists cuisines, payment methods and other features. To find combinations that occur in at least six restaurants, we could list every possible combination and count its occurrences. With just 20 features that would mean checking 1,048,575 nonempty subsets.
 
-I compared four ways to find frequent groups in [restaurant listings](https://doi.org/10.24432/C5DP41) and [chess positions](https://doi.org/10.24432/C5DK5C). I checked that they found the same groups before comparing speed and memory use.
+I implemented three algorithms for finding frequent itemsets and tested two ways of ordering the items in Apriori. Changing that order almost halved the number of joins Apriori tried on the restaurant data. It did not change the number of candidates that needed counting.
 
-## How the algorithms work
+[Notebook](study.ipynb) · [Code and experiments](METHODS.md) · [Timings](trials.csv)
 
-A combination can’t occur more often than any of its parts. If just three restaurants list both pizza and takeaway, adding a third tag can’t bring that number up to six.
+## Ruling out a combination without counting it
 
-Apriori uses that rule to discard combinations before counting them. I tried it with the original order and with the rarest items first. I also implemented SufRecInd, which builds combinations from the end, and Eclat, which finds shared items by intersecting lists of matching rows.
+If only three restaurants offer both pizza and takeaway, at most three can offer pizza, takeaway **and** card payment. Adding another requirement can only keep the count the same or reduce it. Apriori uses this property to rule out entire groups of candidates.
 
 ![An 11-visit example. The guide and map never occur together, so the three-item combination can be skipped.](pruning.svg)
 
 In the [notebook example](study.ipynb), each column is one visit to a ticket desk. Reading down the [itemset diagram](https://www.cs.rpi.edu/~zaki/PaperDir/TKDE00.pdf), each step adds one item. Nobody took both a guide and a map, so there’s no need to count how many also took a pass.
 
-## The order of the tags mattered
+## Comparing the algorithms
 
-In 522 listings, I looked for groups that appeared at least six times. Apriori proposed **1,457 joins** when it started with payment methods, but only **727** when it started with the rarest tags. After ruling out groups with rare subsets, both orders counted 726 candidates and found the same 299 frequent groups.
+- **Apriori** joins frequent sets of the same size to propose larger ones. I ran it in the original item order and again with the rarest items first.
+- **SufRecInd** builds combinations from their suffixes.
+- **Eclat** stores the rows containing each item and intersects these lists to count shared occurrences.
 
-![How many combinations each algorithm tried and ruled out](joins.png)
+I first checked that the algorithms returned the same itemsets and counts. Then I compared their work and runtime on [restaurant listings](https://doi.org/10.24432/C5DP41), [chess positions](https://doi.org/10.24432/C5DK5C) and two synthetic datasets.
 
-On chess positions, starting with rare items also saved work, but it was faster in only 10 of 16 tests.
+## Why item order mattered
 
-I also checked whether the strongest restaurant patterns held up on 157 other listings. Diners Club appeared in 13 of 21 French restaurants in the first group but only one of five in the second. Finding a pattern quickly doesn’t tell us how well it will hold up in new data.
+For 522 restaurant listings and a minimum count of six, I recorded how many candidates made it through each step.
 
-[Notebook](study.ipynb) · [Run the comparison](METHODS.md) · [Timings](trials.csv) · [Rules](rules.csv) · [Data](CREDITS.md)
+| Apriori step | Payment methods first | Rarest items first |
+|---|---:|---:|
+| Joins proposed | 1,457 | 727 |
+| Candidates counted after pruning | 726 | 726 |
+| Frequent itemsets found | 299 | 299 |
+
+![Joins attempted and combinations ruled out before counting](joins.png)
+
+The original order produced 730 extra proposals, all of which Apriori could reject before counting. Both orders still had to count the same 726 candidates. On chess positions, starting with rare items reduced the work but was faster in only 10 of 16 tests.
+
+I also checked the [association rules](rules.csv) on 157 other listings. Diners Club appeared in 13 of 21 French restaurants in the first group and just one of five in the second. This was a useful reminder that an exact count in one sample can be a poor estimate for another.
+
+[Data sources](CREDITS.md)
